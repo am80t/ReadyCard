@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ReadyCard — Emergency &amp; Medical Quick-Reference Card</title>
+  <meta name="description" content="Create a private, browser-only emergency, medical, ICE contact, and household shutoff ReadyCard with printable wallet &amp; fridge PDFs." />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ReadyCard" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f3f4f6;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .mobile-bottom-bar {
+      padding-bottom: calc(10px + var(--safe-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#111827] text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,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" alt="ReadyCard Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-rose-500/70 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">ReadyCard</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-200 border border-rose-500/40">Emergency &amp; Medical Card</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Card Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Card Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoCard()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-semibold border border-rose-500/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Demo</span>
+        </button>
+        <button onclick="resetCard()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Bar -->
+    <div class="bg-[#1f2937] border-t border-slate-700/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Quick Status Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+
+    <!-- Dynamic Step Content -->
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <!-- Desktop Prev / Next / PDF Footer Controls -->
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateReadyCardPDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Export Wallet &amp; Fridge PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Disclaimer & Local Storage Notice -->
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Local Privacy:</strong> ReadyCard is an independent personal &amp; family emergency reference tool. It does not replace official medical records, MedicAlert bracelets, or dialing 911 in an emergency. All sensitive medical, contact, and home details stay 100% locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>) and are never uploaded anywhere. Use <strong>Save File</strong> to back up your card.
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">ReadyCard v1.0</span>
+    </footer>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      <span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0">
+      <div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div>
+    </div>
+    <button onclick="generateReadyCardPDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i>
+      <span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#111827] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span>
+      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <!-- Install App Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="ReadyCard" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install ReadyCard on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4 text-rose-600"></i> iPhone / iPad (Safari)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon (square with up arrow), and tap <strong>Add to Home Screen</strong> for instant offline access.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="tablet-smartphone" class="w-4 h-4 text-rose-600"></i> Android (Chrome)
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Open in <strong>Chrome</strong>, tap the <strong>&#8942;</strong> menu in the top-right corner, and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#111827] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-rose-400"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'readycard_emergency_v1';
+
+    const STEPS = [
+      { id: 0, label: 'Person & Medical', icon: 'heart-pulse' },
+      { id: 1, label: 'ICE & Insurance', icon: 'phone-call' },
+      { id: 2, label: 'Home & Shutoffs', icon: 'home' },
+      { id: 3, label: 'Card & PDF', icon: 'id-card' }
+    ];
+
+    const BLOOD_TYPES = ['Unknown', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        person: {
+          fullName: '',
+          dob: '',
+          bloodType: 'Unknown',
+          allergies: '',
+          conditions: '',
+          doctorName: '',
+          doctorPhone: '',
+          hospital: ''
+        },
+        meds: [],
+        contacts: [],
+        insurance: {
+          provider: '',
+          memberId: '',
+          groupNum: '',
+          rxBin: ''
+        },
+        home: {
+          address: '',
+          meetupSpot: '',
+          waterShutoff: '',
+          gasShutoff: '',
+          electricPanel: '',
+          pets: '',
+          vetPhone: '',
+          notes: ''
+        }
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        person: {
+          fullName: 'Jordan Taylor',
+          dob: '1986-04-14',
+          bloodType: 'O+',
+          allergies: 'Penicillin (hives), Tree Nuts (carry EpiPen)',
+          conditions: 'Mild Asthma',
+          doctorName: 'Dr. Elena Vance, MD',
+          doctorPhone: '(412) 555-0148',
+          hospital: 'UPMC Mercy — Pittsburgh'
+        },
+        meds: [
+          { id: 'm1', name: 'EpiPen Auto-Injector', dose: '0.3 mg', freq: 'As needed (anaphylaxis)' },
+          { id: 'm2', name: 'Albuterol HFA Inhaler', dose: '90 mcg (2 puffs)', freq: 'As needed (wheezing)' },
+          { id: 'm3', name: 'Lisinopril', dose: '10 mg', freq: 'Once daily (morning)' }
+        ],
+        contacts: [
+          { id: 'c1', name: 'Morgan Taylor', relation: 'Spouse (Primary ICE)', phone: '(412) 555-0192' },
+          { id: 'c2', name: 'Pat Taylor', relation: 'Parent / Backup ICE', phone: '(412) 555-0177' },
+          { id: 'c3', name: 'Sam Rivera', relation: 'Neighbor (Has Spare Key)', phone: '(412) 555-0133' }
+        ],
+        insurance: {
+          provider: 'Highmark Blue Cross Blue Shield',
+          memberId: 'XYZ-99482011',
+          groupNum: 'GRP-44021',
+          rxBin: 'BIN 003858 / PCN A4'
+        },
+        home: {
+          address: '742 Cedar Ridge Ln, Pittsburgh, PA 15217',
+          meetupSpot: 'Corner mailbox at Cedar Ridge & Maple Ave',
+          waterShutoff: 'Basement front wall, blue lever next to meter',
+          gasShutoff: 'Outside left wall near driveway (needs wrench)',
+          electricPanel: 'Garage inside wall, labeled Main 200A',
+          pets: '1 Golden Retriever ("Biscuit", microchipped)',
+          vetPhone: 'Point Breeze Vet: (412) 555-0165',
+          notes: 'Spare key lockbox on back porch rail.'
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          person: { ...defaultState().person, ...(parsed.person || {}) },
+          insurance: { ...defaultState().insurance, ...(parsed.insurance || {}) },
+          home: { ...defaultState().home, ...(parsed.home || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      renderKPIs();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function renderStepTabs() {
+      const container = document.getElementById('step-tabs');
+      container.innerHTML = STEPS.map(s => {
+        const active = state.currentStep === s.id;
+        return `
+          <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-700/70'}">
+            <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+            <span>${s.id + 1}. ${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const p = state.person;
+      const hasAllergies = (p.allergies || '').trim().length > 0;
+      const iceCount = (state.contacts || []).length;
+      const medCount = (state.meds || []).length;
+      const fieldsFilled = [p.fullName, p.dob, p.doctorPhone, state.insurance.provider, state.home.address].filter(x => (x || '').trim().length > 0).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cardholder</div>
+          <div class="mt-1 text-base font-extrabold text-slate-900 truncate">${escapeHtml(p.fullName || 'Not Set')}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Blood Type: <strong class="text-rose-600">${escapeHtml(p.bloodType)}</strong></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Allergy &amp; Meds</div>
+          <div class="mt-1 text-base font-extrabold ${hasAllergies ? 'text-rose-600' : 'text-slate-800'}">${hasAllergies ? 'Allergies Listed' : 'None Listed'}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${medCount} active medication${medCount === 1 ? '' : 's'}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">ICE Contacts</div>
+          <div class="mt-1 text-base font-extrabold text-slate-900">${iceCount} <span class="text-xs font-medium text-slate-500">saved</span></div>
+          <div class="text-[11px] text-slate-500 mt-1 truncate">${state.contacts[0] ? escapeHtml(state.contacts[0].name) : 'Add primary ICE'}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Card Readiness</div>
+          <div class="mt-1 text-base font-extrabold text-emerald-700">${Math.round((fieldsFilled / 5) * 100)}% <span class="text-xs font-medium text-slate-500">core fields</span></div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+            <div class="bg-rose-600 h-full transition-all" style="width:${Math.round((fieldsFilled / 5) * 100)}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderPersonStep();
+      else if (state.currentStep === 1) el.innerHTML = renderIceStep();
+      else if (state.currentStep === 2) el.innerHTML = renderHomeStep();
+      else el.innerHTML = renderPreviewStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPersonStep() {
+      const p = state.person;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Person &amp; Medical Profile</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Essential info first responders or caregivers need immediately.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" value="${escapeHtml(p.fullName)}" oninput="updateObj('person','fullName',this.value)" placeholder="Full legal name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" value="${escapeHtml(p.dob)}" oninput="updateObj('person','dob',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Blood Type</label>
+              <select onchange="updateObj('person','bloodType',this.value)" class="w-full min-w-0 truncate px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none">
+                ${BLOOD_TYPES.map(b => `<option value="${b}" ${p.bloodType === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-rose-700 mb-1">Critical Allergies (Drug / Food / Insect)</label>
+              <input type="text" value="${escapeHtml(p.allergies)}" oninput="updateObj('person','allergies',this.value)" placeholder="e.g., Penicillin, Peanuts (carries EpiPen)" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-rose-50/40 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Medical Conditions / Implants</label>
+              <input type="text" value="${escapeHtml(p.conditions)}" oninput="updateObj('person','conditions',this.value)" placeholder="e.g., Asthma, Type 1 Diabetes, Pacemaker" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Physician</label>
+              <input type="text" value="${escapeHtml(p.doctorName)}" oninput="updateObj('person','doctorName',this.value)" placeholder="Dr. Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Physician Phone</label>
+              <input type="tel" value="${escapeHtml(p.doctorPhone)}" oninput="updateObj('person','doctorPhone',this.value)" placeholder="(555) 123-4567" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Hospital</label>
+              <input type="text" value="${escapeHtml(p.hospital)}" oninput="updateObj('person','hospital',this.value)" placeholder="Hospital name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <!-- Medications -->
+          <div class="pt-2 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800">Current Medications</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl">
+              <input id="med-name" type="text" placeholder="Medication name" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <input id="med-dose" type="text" placeholder="Dose (e.g., 10 mg)" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <input id="med-freq" type="text" placeholder="Frequency (e.g., Daily)" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <button onclick="addMed()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#111827] text-white text-xs font-bold">Add</button>
+            </div>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${state.meds.length ? state.meds.map(m => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-xs sm:text-sm">
+                  <div>
+                    <strong class="text-slate-900">${escapeHtml(m.name)}</strong>
+                    <span class="text-slate-500"> &bull; ${escapeHtml(m.dose || '—')} &bull; ${escapeHtml(m.freq || '—')}</span>
+                  </div>
+                  <button onclick="removeMed('${m.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">No medications added yet.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIceStep() {
+      const ins = state.insurance;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. ICE Contacts &amp; Health Insurance</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Add In-Case-of-Emergency (ICE) contacts and insurance IDs.</p>
+          </div>
+
+          <!-- ICE Contacts -->
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800">Emergency Contacts (ICE)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl">
+              <input id="ice-name" type="text" placeholder="Contact name" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <input id="ice-rel" type="text" placeholder="Relationship (e.g., Spouse, Parent)" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <input id="ice-phone" type="tel" placeholder="Phone number" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <button onclick="addContact()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#111827] text-white text-xs font-bold">Add</button>
+            </div>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${state.contacts.length ? state.contacts.map((c, idx) => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-xs sm:text-sm">
+                  <div>
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold mr-1.5">ICE ${idx + 1}</span>
+                    <strong class="text-slate-900">${escapeHtml(c.name)}</strong>
+                    <span class="text-slate-500"> (${escapeHtml(c.relation || 'Contact')}) &bull; </span>
+                    <strong class="text-slate-800">${escapeHtml(c.phone)}</strong>
+                  </div>
+                  <button onclick="removeContact('${c.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">No ICE contacts added yet.</div>`}
+            </div>
+          </div>
+
+          <!-- Insurance -->
+          <div class="space-y-3 pt-2 border-t border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800">Health Insurance Details</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Insurance Provider</label>
+                <input type="text" value="${escapeHtml(ins.provider)}" oninput="updateObj('insurance','provider',this.value)" placeholder="e.g., Blue Cross Blue Shield" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Member ID</label>
+                <input type="text" value="${escapeHtml(ins.memberId)}" oninput="updateObj('insurance','memberId',this.value)" placeholder="Policy / Member ID" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Group Number</label>
+                <input type="text" value="${escapeHtml(ins.groupNum)}" oninput="updateObj('insurance','groupNum',this.value)" placeholder="Group #" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">RxBIN / PCN</label>
+                <input type="text" value="${escapeHtml(ins.rxBin)}" oninput="updateObj('insurance','rxBin',this.value)" placeholder="Pharmacy BIN / PCN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeStep() {
+      const h = state.home;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">3. Home, Utility Shutoffs &amp; Pets</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Helpful for babysitters, house sitters, family members, and your fridge emergency sheet.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Home Street Address</label>
+              <input type="text" value="${escapeHtml(h.address)}" oninput="updateObj('home','address',this.value)" placeholder="Street, City, State, ZIP" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Family Evacuation Meetup Spot</label>
+              <input type="text" value="${escapeHtml(h.meetupSpot)}" oninput="updateObj('home','meetupSpot',this.value)" placeholder="e.g., Corner mailbox or neighbor's porch" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Main Water Shutoff</label>
+              <input type="text" value="${escapeHtml(h.waterShutoff)}" oninput="updateObj('home','waterShutoff',this.value)" placeholder="Where is the main valve?" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Gas Shutoff Valve</label>
+              <input type="text" value="${escapeHtml(h.gasShutoff)}" oninput="updateObj('home','gasShutoff',this.value)" placeholder="Meter location &amp; wrench" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Electrical Breaker Panel</label>
+              <input type="text" value="${escapeHtml(h.electricPanel)}" oninput="updateObj('home','electricPanel',this.value)" placeholder="Garage / basement wall" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pets at Home (for Responders / Sitters)</label>
+              <input type="text" value="${escapeHtml(h.pets)}" oninput="updateObj('home','pets',this.value)" placeholder="e.g., 1 Dog (Max), 2 Cats" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Veterinarian Contact</label>
+              <input type="text" value="${escapeHtml(h.vetPhone)}" oninput="updateObj('home','vetPhone',this.value)" placeholder="Vet clinic &amp; phone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Additional Caregiver / Go-Bag Notes</label>
+            <textarea rows="2" oninput="updateObj('home','notes',this.value)" placeholder="Spare key location, alarm instructions, special notes..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(h.notes)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPreviewStep() {
+      const p = state.person;
+      const ins = state.insurance;
+      const h = state.home;
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. Live ReadyCard Preview &amp; PDF</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Export a 2-page PDF: Page 1 has a cut-out Wallet Card (front &amp; back), Page 2 has a full Fridge / Go-Bag Sheet.</p>
+            </div>
+            <button onclick="generateReadyCardPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm self-start">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Download ReadyCard PDF</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Wallet Card Front -->
+            <div class="rounded-2xl border-2 border-slate-900 overflow-hidden shadow-sm bg-white">
+              <div class="bg-[#111827] text-white px-4 py-2.5 flex items-center justify-between">
+                <div class="font-extrabold text-sm tracking-wide flex items-center gap-1.5">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  EMERGENCY READYCARD
+                </div>
+                <span class="text-xs font-bold bg-rose-600 px-2 py-0.5 rounded">BLOOD: ${escapeHtml(p.bloodType)}</span>
+              </div>
+              <div class="p-4 space-y-2 text-xs">
+                <div class="flex justify-between">
+                  <div><span class="text-slate-500">Name:</span> <strong class="text-slate-900 text-sm">${escapeHtml(p.fullName || '—')}</strong></div>
+                  <div><span class="text-slate-500">DOB:</span> <strong>${escapeHtml(p.dob || '—')}</strong></div>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">
+                  <strong>ALLERGIES:</strong> ${escapeHtml(p.allergies || 'None listed')}
+                </div>
+                <div><strong>Conditions:</strong> ${escapeHtml(p.conditions || 'None listed')}</div>
+                <div><strong>Medications:</strong> ${state.meds.length ? state.meds.map(m => `${escapeHtml(m.name)} (${escapeHtml(m.dose)})`).join(', ') : 'None listed'}</div>
+              </div>
+            </div>
+
+            <!-- Wallet Card Back -->
+            <div class="rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm bg-white">
+              <div class="bg-slate-100 text-slate-900 px-4 py-2.5 border-b border-slate-200 font-bold text-xs uppercase tracking-wider">
+                ICE Contacts &amp; Insurance
+              </div>
+              <div class="p-4 space-y-2 text-xs">
+                ${state.contacts.length ? state.contacts.slice(0, 3).map((c, i) => `
+                  <div><strong class="text-rose-700">ICE ${i + 1}:</strong> ${escapeHtml(c.name)} (${escapeHtml(c.relation)}) — <strong>${escapeHtml(c.phone)}</strong></div>
+                `).join('') : `<div class="text-slate-400">No ICE contacts listed.</div>`}
+                <div class="pt-2 border-t border-slate-100">
+                  <div><strong>Doctor:</strong> ${escapeHtml(p.doctorName || '—')} ${p.doctorPhone ? `(${escapeHtml(p.doctorPhone)})` : ''}</div>
+                  <div><strong>Hospital:</strong> ${escapeHtml(p.hospital || '—')}</div>
+                  <div><strong>Insurance:</strong> ${escapeHtml(ins.provider || '—')} | ID: ${escapeHtml(ins.memberId || '—')}</div>
+                  <div><strong>Home:</strong> ${escapeHtml(h.address || '—')}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Actions
+    function updateObj(section, key, val) {
+      state[section][key] = val;
+      saveState();
+    }
+
+    function addMed() {
+      const name = (document.getElementById('med-name').value || '').trim();
+      const dose = (document.getElementById('med-dose').value || '').trim();
+      const freq = (document.getElementById('med-freq').value || '').trim();
+      if (!name) return showToast('Enter medication name');
+      state.meds.push({ id: 'm_' + Date.now(), name, dose, freq });
+      saveState();
+      renderStepContent();
+      showToast('Medication added');
+    }
+
+    function removeMed(id) {
+      state.meds = state.meds.filter(m => m.id !== id);
+      saveState();
+      renderStepContent();
+    }
+
+    function addContact() {
+      const name = (document.getElementById('ice-name').value || '').trim();
+      const relation = (document.getElementById('ice-rel').value || '').trim();
+      const phone = (document.getElementById('ice-phone').value || '').trim();
+      if (!name || !phone) return showToast('Enter contact name and phone');
+      state.contacts.push({ id: 'c_' + Date.now(), name, relation, phone });
+      saveState();
+      renderStepContent();
+      showToast('ICE contact added');
+    }
+
+    function removeContact(id) {
+      state.contacts = state.contacts.filter(c => c.id !== id);
+      saveState();
+      renderStepContent();
+    }
+
+    function goToStep(id) {
+      state.currentStep = id;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+
+    function loadDemoCard() {
+      state = demoState();
+      saveState();
+      renderAll();
+      showToast('Demo ReadyCard loaded');
+    }
+
+    let _resetArmed = false;
+    function resetCard() {
+      if (!_resetArmed) {
+        _resetArmed = true;
+        showToast('Tap Reset again within 4s to clear');
+        setTimeout(() => { _resetArmed = false; }, 4000);
+        return;
+      }
+      _resetArmed = false;
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('Started blank ReadyCard');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (state.person.fullName || 'readycard').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${slug}-readycard-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('ReadyCard restored');
+        } catch {
+          showToast('Invalid ReadyCard JSON backup');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    async function generateReadyCardPDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        const p = state.person;
+        const ins = state.insurance;
+        const h = state.home;
+
+        // Page 1: Cut-out Wallet ReadyCard (Front + Back side-by-side)
+        const p1 = pdfDoc.addPage([612, 792]);
+        p1.drawText('READYCARD — CUT-OUT WALLET CARD (3.5" x 2" FOLD-OVER)', { x: 44, y: 744, size: 12, font: fontBold, color: rgb(0.07, 0.09, 0.15) });
+        p1.drawText('Cut along the outer border, fold down the center dashed line, and laminate or place in your wallet.', { x: 44, y: 728, size: 9, font: fontReg, color: rgb(0.35, 0.35, 0.35) });
+
+        const cardW = 252; // 3.5 inches
+        const cardH = 144; // 2.0 inches
+        const startX = 54;
+        const cardY = 556;
+
+        // Front Card
+        p1.drawRectangle({ x: startX, y: cardY, width: cardW, height: cardH, borderColor: rgb(0.1, 0.1, 0.15), borderWidth: 1 });
+        p1.drawRectangle({ x: startX, y: cardY + cardH - 22, width: cardW, height: 22, color: rgb(0.07, 0.09, 0.15) });
+        p1.drawText('EMERGENCY READYCARD', { x: startX + 8, y: cardY + cardH - 15, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+        p1.drawText(`BLOOD: ${p.bloodType}`, { x: startX + cardW - 68, y: cardY + cardH - 15, size: 8, font: fontBold, color: rgb(0.98, 0.5, 0.5) });
+
+        p1.drawText(`Name: ${(p.fullName || '—').slice(0, 28)}`, { x: startX + 8, y: cardY + 106, size: 8.5, font: fontBold });
+        p1.drawText(`DOB: ${p.dob || '—'}`, { x: startX + 8, y: cardY + 94, size: 8, font: fontReg });
+        p1.drawText(`ALLERGIES: ${(p.allergies || 'None').slice(0, 38)}`, { x: startX + 8, y: cardY + 78, size: 8, font: fontBold, color: rgb(0.75, 0.1, 0.15) });
+        p1.drawText(`Conditions: ${(p.conditions || 'None').slice(0, 38)}`, { x: startX + 8, y: cardY + 64, size: 7.5, font: fontReg });
+        const medLine = state.meds.length ? state.meds.map(m => `${m.name} ${m.dose}`).join(', ') : 'None';
+        p1.drawText(`Meds: ${medLine.slice(0, 44)}`, { x: startX + 8, y: cardY + 50, size: 7.5, font: fontReg });
+        p1.drawText(`Doctor: ${(p.doctorName || '—').slice(0, 24)} ${p.doctorPhone || ''}`, { x: startX + 8, y: cardY + 24, size: 7.5, font: fontReg });
+        p1.drawText(`Hospital: ${(p.hospital || '—').slice(0, 38)}`, { x: startX + 8, y: cardY + 12, size: 7.5, font: fontReg });
+
+        // Back Card
+        const backX = startX + cardW;
+        p1.drawRectangle({ x: backX, y: cardY, width: cardW, height: cardH, borderColor: rgb(0.1, 0.1, 0.15), borderWidth: 1 });
+        p1.drawRectangle({ x: backX, y: cardY + cardH - 22, width: cardW, height: 22, color: rgb(0.86, 0.15, 0.2) });
+        p1.drawText('ICE CONTACTS & INSURANCE', { x: backX + 8, y: cardY + cardH - 15, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+
+        let cy = cardY + 106;
+        state.contacts.slice(0, 3).forEach((c, idx) => {
+          p1.drawText(`ICE ${idx + 1}: ${c.name.slice(0, 18)} (${(c.relation || '').slice(0, 10)}) ${c.phone}`, { x: backX + 8, y: cy, size: 7.5, font: fontBold });
+          cy -= 13;
+        });
+        p1.drawText(`Ins: ${(ins.provider || '—').slice(0, 36)}`, { x: backX + 8, y: cardY + 46, size: 7.5, font: fontReg });
+        p1.drawText(`ID: ${(ins.memberId || '—').slice(0, 20)} | Grp: ${(ins.groupNum || '—').slice(0, 14)}`, { x: backX + 8, y: cardY + 34, size: 7.5, font: fontReg });
+        p1.drawText(`Rx: ${(ins.rxBin || '—').slice(0, 34)}`, { x: backX + 8, y: cardY + 22, size: 7.5, font: fontReg });
+        p1.drawText(`Home: ${(h.address || '—').slice(0, 42)}`, { x: backX + 8, y: cardY + 10, size: 7, font: fontReg });
+
+        // Page 2: Fridge / Babysitter / Go-Bag Emergency Sheet
+        const p2 = pdfDoc.addPage([612, 792]);
+        p2.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.07, 0.09, 0.15) });
+        p2.drawText('READYCARD — FRIDGE & HOUSEHOLD EMERGENCY SHEET', { x: 44, y: 760, size: 15, font: fontBold, color: rgb(1, 1, 1) });
+        p2.drawText(`${p.fullName || 'Household'}  |  Address: ${(h.address || '—').slice(0, 56)}`, { x: 44, y: 742, size: 9.5, font: fontReg, color: rgb(0.98, 0.65, 0.65) });
+
+        let y = 708;
+        const sec = (title) => {
+          p2.drawRectangle({ x: 44, y: y - 4, width: 524, height: 18, color: rgb(0.86, 0.15, 0.2) });
+          p2.drawText(title, { x: 50, y: y + 1, size: 10, font: fontBold, color: rgb(1, 1, 1) });
+          y -= 24;
+        };
+
+        sec('MEDICAL & ALLERGIES');
+        p2.drawText(`Name: ${p.fullName || '—'}   |   DOB: ${p.dob || '—'}   |   Blood Type: ${p.bloodType}`, { x: 44, y, size: 9.5, font: fontBold }); y -= 15;
+        p2.drawText(`Allergies: ${p.allergies || 'None listed'}`, { x: 44, y, size: 9.5, font: fontBold, color: rgb(0.75, 0.1, 0.15) }); y -= 15;
+        p2.drawText(`Conditions: ${p.conditions || 'None listed'}`, { x: 44, y, size: 9, font: fontReg }); y -= 15;
+        p2.drawText(`Physician: ${p.doctorName || '—'} (${p.doctorPhone || '—'})   |   Hospital: ${p.hospital || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 18;
+
+        sec('MEDICATIONS');
+        if (state.meds.length) {
+          state.meds.forEach(m => { p2.drawText(`• ${m.name} — ${m.dose} (${m.freq})`, { x: 48, y, size: 9, font: fontReg }); y -= 14; });
+        } else {
+          p2.drawText('None listed.', { x: 48, y, size: 9, font: fontReg }); y -= 14;
+        }
+        y -= 10;
+
+        sec('IN CASE OF EMERGENCY (ICE) CONTACTS');
+        if (state.contacts.length) {
+          state.contacts.forEach((c, i) => { p2.drawText(`ICE ${i + 1}: ${c.name} (${c.relation}) — ${c.phone}`, { x: 48, y, size: 9.5, font: fontBold }); y -= 15; });
+        } else {
+          p2.drawText('No ICE contacts listed.', { x: 48, y, size: 9, font: fontReg }); y -= 15;
+        }
+        y -= 10;
+
+        sec('HOME, UTILITY SHUTOFFS & PETS');
+        p2.drawText(`Evacuation Meetup Spot: ${h.meetupSpot || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 14;
+        p2.drawText(`Water Shutoff: ${h.waterShutoff || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 14;
+        p2.drawText(`Gas Shutoff: ${h.gasShutoff || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 14;
+        p2.drawText(`Electric Panel: ${h.electricPanel || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 14;
+        p2.drawText(`Pets: ${h.pets || 'None'}   |   Vet: ${h.vetPhone || '—'}`, { x: 44, y, size: 9, font: fontReg }); y -= 14;
+        if (h.notes) { p2.drawText(`Notes: ${h.notes.slice(0, 95)}`, { x: 44, y, size: 9, font: fontReg }); }
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = `${(p.fullName || 'readycard').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-readycard.pdf`;
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'ReadyCard Emergency PDF' });
+            showToast('PDF shared');
+            return;
+          } catch {}
+        }
+
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+        }
+        showToast('ReadyCard PDF ready');
+      } catch (err) {
+        showToast('PDF error: ' + err.message);
+      }
+    }
+
+    function renderAll() {
+      renderStepTabs();
+      renderKPIs();
+      renderStepContent();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
